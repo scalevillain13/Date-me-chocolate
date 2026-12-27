@@ -43,12 +43,6 @@ export default function Hero({ lang, setLanguage }: { lang: Language; setLanguag
   const lines = frames[index][lang].lines;
 
   return <section id="home" className="hero" aria-label="DATE ME Chocolate" {...swipe}
-    onPointerMove={event => {
-      if (event.pointerType !== "mouse") return;
-      const rect = event.currentTarget.getBoundingClientRect();
-      event.currentTarget.style.setProperty("--light", (event.clientX - rect.left)/rect.width*100 + "%");
-    }}
-    onPointerLeave={event => event.currentTarget.style.removeProperty("--light")}
     onKeyDown={e => {
       if (e.key === "ArrowRight") move(1);
       if (e.key === "ArrowLeft") move(-1);
