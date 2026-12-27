@@ -12,31 +12,32 @@ function makeChocolate(group: Group) {
   const ctx = stamp.getContext("2d")!;
   const grain = ctx.createImageData(256, 256);
   for (let i = 0; i < grain.data.length; i += 4) {
-    const level = Math.random() < .005 ? 70 : 150 + Math.random()*11;
+    const level = 116 + Math.random()*15;
     grain.data.set([level, level, level, 255], i);
   }
   ctx.putImageData(grain, 0, 0);
-  ctx.font = 'italic 116px "Times New Roman",serif';
+  ctx.font = 'italic 106px "Times New Roman",serif';
   ctx.textAlign = "center";
-  ctx.fillStyle = "#222";
-  ctx.shadowBlur = 6;
+  ctx.fillStyle = "#333";
+  ctx.shadowBlur = 2;
   ctx.shadowColor = "#111";
   ctx.fillText("D", 98, 147);
   ctx.fillText("M", 155, 176);
   const relief = new CanvasTexture(stamp);
   const chocolate = new MeshPhysicalMaterial({
-    color: 0x45180e, roughness: .32, clearcoat: .38, clearcoatRoughness: .26,
-    bumpMap: relief, bumpScale: 1.6,
+    color: 0x291009, roughness: .4, metalness: 0,
+    clearcoat: .14, clearcoatRoughness: .48,
+    bumpMap: relief, bumpScale: .018,
   });
   const base = new Mesh(new RoundedBoxGeometry(1.995, 4, .11, 2, .025), chocolate);
   base.position.set(0, -.5, -.14);
   group.add(base);
-  const tile = new RoundedBoxGeometry(.995, .995, .37, 5, .075);
+  const tile = new RoundedBoxGeometry(.95, .95, .29, 5, .042);
   const points = tile.attributes.position;
   for (let i = 0; i < points.count; i++) {
     // Restrict the stamp to the face of the mould.
     if (tile.attributes.normal.getZ(i) < .99) tile.attributes.uv.setXY(i, .04, .04);
-    const bevel = 1 - .15 * MathUtils.smoothstep(points.getZ(i), -.15, .16);
+    const bevel = 1 - .085 * MathUtils.smoothstep(points.getZ(i), -.145, .145);
     points.setXY(i, points.getX(i)*bevel, points.getY(i)*bevel);
   }
   const crumbs = new InstancedMesh(new DodecahedronGeometry(1), chocolate, 42);
