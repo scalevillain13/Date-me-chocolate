@@ -15,6 +15,7 @@ export default function Collection({ lang }: { lang: Language }) {
       <img className="shard" src="/photos/shard.webp" loading="lazy" alt="" />
       <img className="crumbs" src="/photos/crumbs.webp" loading="lazy" alt="" />
       <h2 id="collection-title">{t.nav[1]}<sup>({String(products.length).padStart(2, "0")})</sup></h2>
+      <p>{t.collectionIntro}</p>
     </div>
     <ul className="editions">
       {products.map((item, index) => <li key={item.id} data-reveal>

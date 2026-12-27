@@ -3,16 +3,15 @@
 import { useEffect, useState } from "react";
 import Hero from "../components/Hero";
 import Collection from "../components/Collection";
+import Unwrap from "../components/Unwrap";
+import Macro from "../components/Macro";
 import { Arrow, Links, TextLink, Wordmark } from "../components/shared";
 import { copy, type Language } from "../components/content";
 
 function Story({ lang }: { lang: Language }) {
   const t = copy[lang];
   return <section className="story" id="about" aria-labelledby="story-title">
-    <picture className="macro crop" data-reveal>
-      <source media="(max-width: 760px)" srcSet="/photos/break-small.webp" />
-      <img loading="lazy" src="/photos/break.webp" width="1122" height="1402" alt={t.macro} />
-    </picture>
+    <Macro lang={lang} />
     <div className="story-copy" data-reveal>
       <span className="label">{t.nav[0]}</span>
       <h2 id="story-title">{t.title[0]} <em>{t.title[1]}</em></h2>
@@ -55,6 +54,7 @@ export default function Page() {
     <main>
       <Hero lang={lang} setLanguage={setLang} />
       <Story lang={lang} />
+      <Unwrap lang={lang} />
       <Collection lang={lang} />
       <section id="aftertaste" className="ending" aria-label={t.nav[2]}>
         <picture>

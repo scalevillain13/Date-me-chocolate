@@ -36,25 +36,36 @@ function ScrollSeal({ label }: { label: string }) {
 }
 
 export default function Hero({ lang, setLanguage }: { lang: Language; setLanguage: (lang: Language) => void }) {
-  const [index, setIndex] = useState(0);
-  const move = (step: number) => setIndex(i => (i + step + frames.length) % frames.length);
+  const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
+  const move = (step: number) => setSlide(current => ({
+    index: (current.index + step + frames.length) % frames.length,
+    previous: current.index,
+  }));
   const swipe = useSwipe(move);
   const t = copy[lang];
   const lines = frames[index][lang].lines;
 
   return <section id="home" className="hero" aria-label="DATE ME Chocolate" {...swipe}
+    onPointerMove={event => {
+      if (event.pointerType !== "mouse") return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty("--light", (event.clientX - rect.left)/rect.width*100 + "%");
+    }}
+    onPointerLeave={event => event.currentTarget.style.removeProperty("--light")}
     onKeyDown={e => {
       if (e.key === "ArrowRight") move(1);
       if (e.key === "ArrowLeft") move(-1);
     }}>
     <Header lang={lang} setLanguage={setLanguage} />
-    {frames.map((frame, i) => <div key={frame.id} className={`scene ${frame.id}`} aria-hidden={i !== index}>
+    {frames.map((frame, i) => <div key={frame.id} className={`scene ${frame.id}`} aria-hidden={i !== index}
+      data-enter={previous !== -1 && i === index} data-out={i === previous}>
       <picture>
         <source media="(max-width: 760px)" srcSet={`/photos/${frame.id}-mobile.webp`} />
         <img fetchPriority={i === 0 ? "high" : "low"} src={`/photos/${frame.id}.webp`} alt={frame[lang].alt} />
       </picture>
     </div>)}
     <div className="hero-copy">
+      <span className="hero-eyebrow">DATE ME <span>—</span> {t.heroEyebrow}</span>
       <h1 aria-live="polite" aria-atomic="true">
         {lines.map((line, i) => <span key={line}>
           {i === 2 ? <em>{line}<img src="/photos/print.webp" alt="" className="print" /></em> : line}{" "}
