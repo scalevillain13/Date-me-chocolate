@@ -36,11 +36,8 @@ function ScrollSeal({ label }: { label: string }) {
 }
 
 export default function Hero({ lang, setLanguage }: { lang: Language; setLanguage: (lang: Language) => void }) {
-  const [{ index, previous }, setSlide] = useState({ index: 0, previous: -1 });
-  const move = (step: number) => setSlide(current => ({
-    index: (current.index + step + frames.length) % frames.length,
-    previous: current.index,
-  }));
+  const [index, setIndex] = useState(0);
+  const move = (step: number) => setIndex(current => (current + step + frames.length) % frames.length);
   const swipe = useSwipe(move);
   const t = copy[lang];
   const lines = frames[index][lang].lines;
@@ -57,8 +54,7 @@ export default function Hero({ lang, setLanguage }: { lang: Language; setLanguag
       if (e.key === "ArrowLeft") move(-1);
     }}>
     <Header lang={lang} setLanguage={setLanguage} />
-    {frames.map((frame, i) => <div key={frame.id} className={`scene ${frame.id}`} aria-hidden={i !== index}
-      data-enter={previous !== -1 && i === index} data-out={i === previous}>
+    {frames.map((frame, i) => <div key={frame.id} className={`scene ${frame.id}`} aria-hidden={i !== index}>
       <picture>
         <source media="(max-width: 760px)" srcSet={`/photos/${frame.id}-mobile.webp`} />
         <img fetchPriority={i === 0 ? "high" : "low"} src={`/photos/${frame.id}.webp`} alt={frame[lang].alt} />
