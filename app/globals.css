@@ -67,6 +67,10 @@ nav, .languages, .label, .text-link, .back {
   letter-spacing: .13em;
 }
 nav { gap: 3.05vw }
+@media (min-width: 761px) {
+  .hero header { grid-template-columns: 26% auto 1fr }
+  .hero nav { text-shadow: 0 1px 4px #230000 }
+}
 nav a { position: relative; padding: 12px 0 }
 nav a::after {
   content: "";
@@ -97,43 +101,22 @@ nav a:hover::after { transform: scaleX(1) }
 .hero, .ending, footer { background: #240004; color: var(--cream) }
 .hero {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  height: max(660px, 100svh);
-  max-height: 83vw;
-  min-height: 610px;
+  height: max(610px, 55vw, min(100svh, 76vw));
   display: flex;
   align-items: center;
 }
 .scene {
   position: absolute;
   inset: 0;
-  z-index: 0;
-  opacity: 1;
-  background: #270003;
   pointer-events: none;
 }
-.scene[aria-hidden=true] { opacity: 0; visibility: hidden }
-.campaign { --backdrop: url(/photos/campaign.webp) }
-.fruit { --backdrop: url(/photos/fruit.webp) }
-.ribbon { --backdrop: url(/photos/ribbon.webp) }
-.scene::before {
-  content: "";
-  position: absolute;
-  inset: -2%;
-  background: var(--backdrop) center top / 100% 9000% no-repeat;
-  opacity: .8;
+.scene[aria-hidden=true] { display: none }
+.scene picture, .scene img { width: 100%; height: 100% }
+.scene img { object-fit: cover; object-position: 70% center }
+@media (min-width: 761px) and (max-aspect-ratio: 3/2) {
+  .hero-copy { text-shadow: 0 1px 12px #280008 }
 }
-.scene picture {
-  position: absolute;
-  left: 71%;
-  top: 53%;
-  width: min(100vw, max(159svh, 990px));
-  transform: translate(-72%, -50%);
-}
-.scene img { width: 100% }
-.scene.ribbon picture { top: 50%; width: max(100%, 178svh); max-width: 115vw }
-.scene.ribbon::before { background: #210001 }
 .hero-copy { margin-left: calc(var(--edge) + 1vw); z-index: 1; padding-top: 1.8vw }
 .hero-eyebrow { display: block; margin: 0 0 2.4vw .35vw; font-size: clamp(10px, .75vw, 13px); letter-spacing: .24em; text-transform: uppercase; animation: enter .8s both }
 .hero-eyebrow span { margin: 0 .65em; color: #e7a9a9 }
@@ -191,8 +174,8 @@ h1 em { font-size: 1.14em; letter-spacing: -.045em }
 .track span { display: block; height: 100%; background: currentColor; transition: width .65s }
 .total { opacity: .68 }
 .seal { display: grid; place-items: center; width: clamp(82px, 7.2vw, 144px); position: relative; margin-bottom: 3vw }
-.seal-ring { width: 100%; font-size: 7.3px; letter-spacing: 1.7px; animation: turn 38s linear infinite; filter: drop-shadow(0 1px 2px #200000) }
-.seal .arrow { position: absolute; width: 35%; transition: translate .4s; filter: drop-shadow(0 1px 2px #200000) }
+.seal-ring { width: 100%; font-size: 7.3px; letter-spacing: 1.7px }
+.seal .arrow { position: absolute; width: 35%; transition: translate .4s; }
 .seal:hover .arrow { translate: 0 6px }
 .story {
   position: relative;
@@ -210,7 +193,8 @@ h1 em { font-size: 1.14em; letter-spacing: -.045em }
   --x: 54%;
   --y: 45%;
   --radius: clamp(90px, 11vw, 215px);
-  aspect-ratio: 4 / 4.9;
+  aspect-ratio: 1.02;
+  display: block;
   width: 100%;
   position: relative;
   cursor: zoom-in;
@@ -262,6 +246,19 @@ h1 em { font-size: 1.14em; letter-spacing: -.045em }
 }
 .macro[aria-pressed=true] .lens, .macro[aria-pressed=true] .lens-rim { opacity: 1 }
 .macro[aria-pressed=true] .lens img { transform: scale(2.15) }
+.moments { position: relative; min-width: 0 }
+.margin-note { position: absolute; top: 0; left: -2.35vw; font-size: 10px; writing-mode: vertical-rl; letter-spacing: .23em; transform: rotate(180deg) }
+.moment-strip { display: flex; gap: 1.2vw; margin-top: 1.4vw }
+.moment-strip button {
+  display: flex; flex: 1; align-items: center; text-align: left;
+  border-bottom: 1px solid #55131442; padding-bottom: 1vw; gap: .95vw;
+  font: 400 clamp(18px,1.65vw,32px)/1.1 var(--display);
+}
+.moment-strip button[aria-pressed=true] { color: var(--red); border-color: currentColor }
+.moment-strip img { width: 4.1vw; aspect-ratio: 1; object-fit: cover }
+.moment-strip small { display: block; font: 500 10px Manrope,sans-serif; margin-bottom: .35em }
+.story-kiss { position: absolute; right: 7%; top: -3%; width: 24%; transform: rotate(-18deg) }
+.crumbs { position: absolute; width: 9vw; left: 44%; top: 5%; transform: rotate(15deg); pointer-events: none }
 .story-copy { position: relative; z-index: 1 }
 .label { gap: 18px; letter-spacing: .18em }
 .story .label, .story .text-link { color: var(--red) }
@@ -269,7 +266,7 @@ h1 em { font-size: 1.14em; letter-spacing: -.045em }
 .story h2 { margin: 2.8vw 0 2.6vw; font-size: 7.7vw }
 .story em, .ending em { display: block }
 .story em { margin-left: .68em; color: var(--red) }
-.story p, .viewer p {
+.story p {
   font-size: clamp(15px, 1.16vw, 23px);
   line-height: 1.65;
   max-width: 23em;
@@ -346,34 +343,49 @@ h1 em { font-size: 1.14em; letter-spacing: -.045em }
 }
 .unwrap:focus-visible { outline: none }
 .unwrap:focus-visible .ritual-action { outline: 2px solid; outline-offset: 6px }
-#collection { margin: 0 var(--edge); padding: 6vw 0 10vw; border-top: 1px solid #55131447 }
-.collection-intro { position: relative; margin-bottom: 5vw; text-align: center }
-.collection-intro h2 { font-size: 10vw; letter-spacing: -.045em }
-.collection-intro sup { font: 500 .128em Manrope, sans-serif; vertical-align: top; display: inline-block; margin: 1.1em 0 0 .9em; letter-spacing: .03em }
-.collection-intro p { margin: 1.4vw auto 0; max-width: 32em; font-size: clamp(13px, 1vw, 18px); letter-spacing: .04em }
-.shard, .crumbs { position: absolute; width: 8vw; left: 5vw; top: 25%; transform: rotate(-21deg) }
-.crumbs { left: 12.5vw; width: 5.4vw; top: -8%; transform: rotate(22deg) }
-.editions { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1.37fr .92fr; gap: 3vw }
-.editions li:first-child { margin-top: 8vw }
-.editions li:nth-child(3) { margin-top: 14vw }
-.editions button { width: 100%; display: block }
-.editions .crop { aspect-ratio: 4/5 }
-.caption { display: flex; align-items: center; gap: 1vw; margin-top: 1.35vw; font: 400 2.35vw/1.1 var(--display); letter-spacing: -.04em }
-.caption span { font: 500 12px Manrope, sans-serif; letter-spacing: .04em; color: var(--red) }
-.caption .arrow { width: 1em; margin-left: auto; transform: rotate(-45deg); transition: transform .45s }
-.editions button:hover .arrow { transform: rotate(0) }
-.viewer, .menu {
+#collection {
+  display: grid;
+  grid-template-columns: 47% 44%;
+  column-gap: 9%;
+  align-items: center;
+  padding: 8vw var(--edge);
+  background: #f3e3d3;
+}
+.collection-intro { align-self: end; padding-bottom: 3.5vw }
+.collection-intro .label { color: var(--red) }
+.collection-intro h2 { font-size: 8.5vw; letter-spacing: -.055em; margin: 1.65vw 0 }
+.collection-intro sup { font: 500 .135em Manrope, sans-serif; vertical-align: top; display: inline-block; margin: 1.1em 0 0 .85em; letter-spacing: .03em }
+.collection-intro p { font: italic 400 clamp(18px,1.8vw,32px)/1.2 var(--display) }
+.editions { align-self: start; list-style: none; padding: 0; border-top: 1px solid #55131447 }
+.editions li { border-bottom: 1px solid #55131447 }
+.editions a { display: flex; align-items: center; gap: 1.8vw; padding: 1.25vw 0 }
+.editions .crop { flex: 0 0 4.7vw; aspect-ratio: 4/5 }
+.caption { flex: 1; display: flex; align-items: center; gap: 1.2vw; font: 400 3.35vw/1 var(--display); letter-spacing: -.045em }
+.caption small { align-self: flex-start; margin-top: .55em; font: 500 11px Manrope, sans-serif; letter-spacing: .04em; color: var(--red) }
+.taste-line { display: block; font: 500 clamp(11px,.88vw,16px)/1.4 Manrope, sans-serif; letter-spacing: .01em; margin-top: .65em; color: var(--ink) }
+.caption .arrow { flex: 0 0 .9em; margin-left: auto; transform: rotate(-45deg); transition: transform .45s }
+.editions li[data-selected=true] .caption { color: var(--red) }
+.editions li[data-selected=true] .arrow { transform: none }
+.portrait { position: relative; grid-area: 1 / 2 / 3 / 3; aspect-ratio: 4/5; background: #360509; box-shadow: 0 2vw 3vw -2vw #34020873 }
+.portrait > img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; transition: opacity .55s }
+.portrait > img[aria-hidden=true] { opacity: 0 }
+.plate-label { position: absolute; top: 0; right: -2.4vw; writing-mode: vertical-rl; text-transform: uppercase; font-size: 10px; letter-spacing: .24em }
+.plate-detail {
+  position: absolute;
+  bottom: 8%; left: -14%;
+  width: 34%; aspect-ratio: 1;
+  border-radius: 50%; overflow: hidden;
+  border: .35vw solid #f3e3d3;
+  box-shadow: 0 1vw 1.7vw #3204072b;
+  animation: enter .5s both;
+}
+.plate-detail img { width: 100%; height: 100%; object-fit: cover; transform: scale(2.85); transform-origin: 50% 69%; transition: transform .6s }
+.portrait:hover .plate-detail img { transform: scale(3.55) }
+.menu {
   position: fixed; inset: 0;
   width: 100%; max-width: none; height: 100%; max-height: none;
   margin: 0; background: #1b0907; color: var(--cream);
 }
-.viewer.cherry { background: #54000a }
-.viewer.salt { background: #f6dfc9; color: var(--ink) }
-.view-frame { display: grid; grid-template-columns: 53% 1fr; min-height: 100%; align-items: center }
-.view-frame img { width: 100%; height: 100dvh; object-fit: contain; object-position: left center; animation: enter .6s both }
-.view-copy { padding: 0 6vw 4vw }
-.view-copy h3 { font-size: 6.6vw; margin: 3vw 0 }
-.viewer .pager { position: absolute; bottom: 9%; left: 59% }
 .close { position: absolute; right: 3vw; top: 3vw; z-index: 1 }
 .close::before, .close::after { position: absolute; content: ""; width: 45%; height: 1px; background: currentColor; transform: rotate(45deg) }
 .close::after { transform: rotate(-45deg) }
@@ -387,7 +399,7 @@ footer { padding-block: 4vw 2.4vw; row-gap: 3vw }
 footer > small { grid-column: 1/-1; font-size: 12px; opacity: .75; border-top: 1px solid #fff3e461; padding-top: 1.5vw; letter-spacing: .04em }
 footer small span { margin: 0 .7em }
 @keyframes enter { from { opacity: 0; translate: 0 24px } to { opacity: 1; translate: 0 0 } }
-@keyframes turn { to { transform: rotate(360deg) } }
+
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal] { transition: opacity .9s, translate 1s cubic-bezier(.2,.7,.25,1) }
   [data-waiting]:not(:focus-within) { opacity: 0; translate: 0 40px }
@@ -396,9 +408,9 @@ footer small span { margin: 0 .7em }
 }
 @media (min-width: 761px) and (max-width: 1020px) {
   .story { gap: 5%; grid-template-columns: 44% 1fr }
-  .macro { height: 100%; aspect-ratio: auto }
+  .macro { aspect-ratio: 4/5 }
   .curl { right: -4vw }
-  .caption { font-size: 2.6vw; gap: .6vw }
+
   nav { gap: 2.3vw }
   .story p { max-width: 21em }
 }
@@ -413,17 +425,14 @@ footer small span { margin: 0 .7em }
   .menu { background: #370006 url(/photos/satin-small.webp) center / cover }
   .menu nav { display: grid; align-content: center; justify-items: start; padding: 0 8vw; min-height: 100%; font: 400 12vw/1 var(--display); letter-spacing: -.05em; text-transform: none }
   .hero { height: max(750px, 100svh); min-height: 0; max-height: 1160px; align-items: flex-end; background: #270003 }
-  .scene { height: 58%; top: 0 }
-  .campaign { --backdrop: url(/photos/campaign-mobile.webp) }
-  .fruit { --backdrop: url(/photos/fruit-mobile.webp) }
-  .scene::before { opacity: 1 }
-  .scene picture, .scene.ribbon picture {
-    width: auto; height: 85%; top: 15%; left: 50%; transform: translateX(-50%);
-    aspect-ratio: 920 / 941;
-    mask-image: linear-gradient(transparent, black 3%, black 95%, transparent), linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  .scene { top: 52px; height: calc(58% - 52px) }
+  .scene img { object-fit: cover; object-position: center 38% }
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#270003, transparent 14%, transparent 82%, #270003);
   }
-  .scene.ribbon picture { height: 100%; top: 0 }
-  .scene img { height: 100%; width: 100%; object-fit: cover }
   .hero-copy { margin: 0 0 max(90px, 12svh) var(--edge); padding: 0 }
   .hero-eyebrow { margin-bottom: 5vw; font-size: 9px; letter-spacing: .17em }
   h1 { font-size: min(12.45vw, max(6.1svh, 45px)); line-height: .96 }
@@ -438,6 +447,13 @@ footer small span { margin: 0 .7em }
   .story { display: flex; flex-direction: column; align-items: stretch; gap: 10vw; padding: 16vw var(--edge) 18vw }
   .story h2 { font-size: 15vw; margin: 7vw 0 }
   .macro { aspect-ratio: 1.04 }
+  .margin-note { display: none }
+  .moment-strip { margin-top: 4vw; gap: 3vw }
+  .moment-strip button { padding-bottom: 3vw; font-size: 4.7vw; gap: 2vw }
+  .moment-strip img { width: 9vw }
+  .moment-strip small { font-size: 9px }
+  .story-kiss { right: 5%; width: 23% }
+  .crumbs { width: 21vw; top: 3vw; left: auto; right: 0 }
   .story p { max-width: 95%; font-size: clamp(15px,3.8vw,18px) }
   .story .text-link { margin-top: 5vw }
   .curl { width: 25vw; bottom: 3vw; right: -5vw }
@@ -449,19 +465,20 @@ footer small span { margin: 0 .7em }
   .unwrap { width: 85% }
   .sculpture { top: 12%; height: 66% }
   .ritual-action { bottom: 5% }
-  #collection { padding: 14vw 0 21vw }
-  .collection-intro { margin: 0 0 13vw; text-align: left }
-  .collection-intro h2 { font-size: 16vw }
-  .collection-intro sup { font-size: 12px; margin: .55em 0 0 .45em }
-  .collection-intro p { margin: 5vw 0 0; max-width: 19em; font-size: 13px }
-  .shard { left: auto; right: -2vw; top: 95%; width: 17vw }
-  .crumbs { left: auto; right: 12vw; top: 130%; width: 8vw }
-  .editions { display: flex; flex-direction: column; gap: 14vw }
-  .editions li:first-child { width: 80%; margin-top: 0 }
-  .editions li:nth-child(2) { width: 94%; align-self: flex-end }
-  .editions li:nth-child(3) { margin-top: 0; width: 83% }
-  .caption { font-size: 7.3vw; gap: 3vw; margin-top: 4vw }
-  .caption span { font-size: 11px }
+  #collection { display: block; padding-block: 16vw }
+  .collection-intro { padding-bottom: 9vw }
+  .collection-intro h2 { font-size: 16vw; margin: 5vw 0 }
+  .collection-intro p { font-size: 6vw; max-width: 13em }
+  .portrait { display: none }
+  .editions, .editions li { border: 0 }
+  .editions li + li { margin-top: 13vw }
+  .editions li:first-child { width: 88% }
+  .editions li:nth-child(3) { width: 91%; margin-left: auto }
+  .editions a { display: block; padding: 0 }
+  .editions .crop { aspect-ratio: 4/4.7 }
+  .caption { font-size: 8.8vw; gap: 3vw; margin-top: 5vw }
+  .taste-line { font-size: 12px }
+  .editions li .caption { color: var(--ink) }
   .ending { height: 125vw }
   .ending h2 { font-size: 17vw }
   .ending .print { width: 18vw; margin-bottom: 7vw }
@@ -469,14 +486,10 @@ footer small span { margin: 0 .7em }
   footer nav { grid-row: 2; grid-column: 1 / -1; flex-wrap: wrap; gap: 0 5vw; font-size: 10px; letter-spacing: .07em }
   footer > small { padding-top: 6vw; font-size: 11px }
   .close { right: var(--edge); top: 21px; background: #22000580; color: var(--cream) }
-  .view-frame { display: block; min-height: 0 }
-  .view-frame img { height: 59dvh; object-position: center }
-  .view-copy { padding: 4vh var(--edge) 0 }
-  .view-copy h3 { font-size: min(12vw, 8vh); margin: 2vh 0 }
-  .viewer .pager { position: static; margin: 3vh var(--edge) }
+
 }
 @media (max-width: 760px) and (max-aspect-ratio: 43/100) {
-  .scene:not(.ribbon) picture { height: auto; width: 112vw; top: auto; bottom: 0 }
+
   .hero-copy { margin-bottom: 14svh }
 }
 @media (max-width: 760px) and (min-aspect-ratio: 3/5) {
@@ -486,13 +499,13 @@ footer small span { margin: 0 .7em }
 @media (max-width: 760px) and (max-height: 749px) {
   .hero { height: max(665px, 100svh) }
   .scene { height: 54% }
-  .scene:not(.ribbon) picture { height: 82%; top: 18%; width: auto }
+
   h1 { font-size: min(11.5vw, 43px) }
   .hero-base { bottom: 14px }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .curl, .shard, .crumbs {
+    .curl, .crumbs {
       animation: drift linear both;
       animation-timeline: view();
     }
@@ -509,7 +522,7 @@ footer small span { margin: 0 .7em }
 }
 
 /* Editorial flavour portraits */
-.editions a { width: 100%; display: block }
+
 .editions a:hover .arrow { transform: rotate(0) }
 .flavour-page { --tone: #1c080a; --accent: #caa795; --paper: #f0dfce; background: var(--tone); color: var(--paper); min-height: 100vh }
 .flavour-cherry { --tone: #650814; --accent: #ffb1a3; --paper: #fff0dd }

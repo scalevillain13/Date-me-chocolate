@@ -1,46 +1,20 @@
 import {
-  CanvasTexture, DirectionalLight, DodecahedronGeometry, Group, HemisphereLight, InstancedMesh,
-  MathUtils, Mesh, Object3D,
-  MeshPhysicalMaterial, PerspectiveCamera, Scene, TextureLoader, WebGLRenderer,
+  DirectionalLight, DodecahedronGeometry, Group, HemisphereLight, InstancedMesh,
+  MathUtils, Mesh, Object3D, PlaneGeometry,
+  MeshStandardMaterial, PerspectiveCamera, Scene, TextureLoader, WebGLRenderer,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { couverture, mould, studio } from "./mould";
 import { makeWrapper } from "./wrapper";
 
 function makeChocolate(group: Group) {
-  const stamp = document.createElement("canvas");
-  stamp.width = stamp.height = 256;
-  const ctx = stamp.getContext("2d")!;
-  const grain = ctx.createImageData(256, 256);
-  for (let i = 0; i < grain.data.length; i += 4) {
-    const level = 116 + Math.random()*15;
-    grain.data.set([level, level, level, 255], i);
-  }
-  ctx.putImageData(grain, 0, 0);
-  ctx.font = 'italic 106px "Times New Roman",serif';
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#333";
-  ctx.shadowBlur = 2;
-  ctx.shadowColor = "#111";
-  ctx.fillText("D", 98, 147);
-  ctx.fillText("M", 155, 176);
-  const relief = new CanvasTexture(stamp);
-  const chocolate = new MeshPhysicalMaterial({
-    color: 0x291009, roughness: .4, metalness: 0,
-    clearcoat: .14, clearcoatRoughness: .48,
-    bumpMap: relief, bumpScale: .018,
-  });
-  const base = new Mesh(new RoundedBoxGeometry(1.995, 4, .11, 2, .025), chocolate);
-  base.position.set(0, -.5, -.14);
+  const chocolate = couverture();
+  const fracture = new MeshStandardMaterial({ color: 0x30110a, roughness: .68 });
+  const base = new Mesh(new RoundedBoxGeometry(1.988, 3.99, .09, 2, .012), fracture);
+  base.position.set(0, -.5, -.155);
   group.add(base);
-  const tile = new RoundedBoxGeometry(.95, .95, .29, 5, .042);
-  const points = tile.attributes.position;
-  for (let i = 0; i < points.count; i++) {
-    // Restrict the stamp to the face of the mould.
-    if (tile.attributes.normal.getZ(i) < .99) tile.attributes.uv.setXY(i, .04, .04);
-    const bevel = 1 - .085 * MathUtils.smoothstep(points.getZ(i), -.145, .145);
-    points.setXY(i, points.getX(i)*bevel, points.getY(i)*bevel);
-  }
-  const crumbs = new InstancedMesh(new DodecahedronGeometry(1), chocolate, 42);
+  const tile = mould();
+  const crumbs = new InstancedMesh(new DodecahedronGeometry(1), fracture, 42);
   const crumb = new Object3D();
   group.add(crumbs);
   const pieces = Array.from({ length: 10 }, (_, index) => {
@@ -50,13 +24,35 @@ function makeChocolate(group: Group) {
     return piece;
   });
 
+  // Pair the snapped edges across the scoring line. The jagged seam is exposed
+  // as the top two pieces lift away from the bar.
+  const edges: Mesh[] = [];
+  const inside = new MeshStandardMaterial({ color: 0x592512, roughness: .86, flatShading: true });
+  for (let column=0; column<2; column++) {
+    const cut = new PlaneGeometry(.984, .127, 68, 9);
+    const points = cut.attributes.position;
+    for (let i=0; i<points.count; i++) {
+      const x = points.getX(i);
+      points.setZ(i, .018 + .012*Math.sin(29*x) + .008*Math.sin(63*x) + .027*Math.random());
+    }
+    cut.computeVertexNormals();
+    for (const sign of [-1,1]) {
+      const edge = new Mesh(cut,inside);
+      edge.position.set(0, sign*.49, -.127);
+      edge.rotation.x = -sign*Math.PI/2;
+      pieces[column + (sign===1 ? 2 : 0)].add(edge);
+      edges.push(edge);
+    }
+  }
+
   return (amount: number) => {
     const lift = MathUtils.smootherstep(amount, .46, 1);
+    for (const edge of edges) edge.visible = lift > .08;
     const [left, right] = pieces;
     left.position.set(-.5 - lift*.46, 2 + lift*.66, lift*.59);
-    left.rotation.set(-.33*lift, -.25*lift, .34*lift);
+    left.rotation.set(-.48*lift, -.32*lift, .29*lift);
     right.position.set(.5 + lift*.34, 2 + lift*.28, lift*.36);
-    right.rotation.set(.18*lift, .38*lift, -.22*lift);
+    right.rotation.set(-.2*lift, .69*lift, -.39*lift);
     crumbs.visible = lift > .04;
     if (!crumbs.visible) return;
     for (let i = 0; i < crumbs.count; i++) {
@@ -77,15 +73,17 @@ export async function createChocolate(canvas: HTMLCanvasElement) {
   const ink = await new TextureLoader().loadAsync("/photos/cherry.webp");
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new Scene();
+  const environment = studio();
+  scene.environment = environment;
   const camera = new PerspectiveCamera(35, 1, .1, 50);
   camera.position.z = 12;
   const bar = new Group();
   scene.add(bar, new HemisphereLight(0xffe6d9, 0xff9187, .64));
-  const key = new DirectionalLight(0xffeee0, 3.6);
+  const key = new DirectionalLight(0xffeee0, 2.15);
   key.position.set(-3, 5, 4);
   const rim = new DirectionalLight(0xff9487, 3.2);
   rim.position.set(4, 2, -2);
-  const fill = new DirectionalLight(0xffb79e, 1.8);
+  const fill = new DirectionalLight(0xffb79e, .75);
   fill.position.set(2, 1, 5);
   scene.add(key, rim, fill);
   const wrap = makeWrapper(bar, ink);
@@ -113,7 +111,7 @@ export async function createChocolate(canvas: HTMLCanvasElement) {
     pitch += (targetPitch - pitch)*damp;
     yaw += (targetYaw - yaw)*damp;
     const turn = Math.sin(amount * Math.PI);
-    bar.rotation.set(.13 + pitch - turn*.2, -.28 + yaw + turn*.65, -.21 + amount*.36);
+    bar.rotation.set(.13 + pitch - turn*.2, -.28 + yaw + turn*.65 - amount*.09, -.21 + amount*.36);
     bar.position.set(.06*amount, -.24*amount, .68*turn);
     renderer.render(scene, camera);
     if (blend < 1 || Math.abs(targetPitch-pitch) + Math.abs(targetYaw-yaw) > .0005) requestFrame();
@@ -159,6 +157,7 @@ export async function createChocolate(canvas: HTMLCanvasElement) {
           object.material.dispose();
         }
       });
+      environment.dispose();
       ink.dispose();
       renderer.dispose();
     },

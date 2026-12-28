@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 import { AxeBuilder } from "@axe-core/playwright";
 
 const url = process.env.TEST_URL || "http://127.0.0.1:3000";
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch();
 await mkdir(".checks", { recursive: true });
 
 async function check(width, height) {
@@ -50,22 +50,27 @@ async function check(width, height) {
   }
   await page.waitForURL("**/#about");
   await shot("story");
+  await page.locator(".moment-strip button").last().click();
+  await page.locator(".macro").click();
+  assert.equal(await page.locator(".macro").getAttribute("aria-pressed"), "true");
+  assert.match(await page.locator(".lens img").getAttribute("src"), /ribbon/);
   await page.locator(".story a").click();
   await page.waitForURL("**/#collection");
   await shot("collection");
-  const cherry = page.locator(".editions button").nth(1);
-  await cherry.click();
-  await page.locator(".view-frame img").evaluate(img => img.decode());
-  await shot("viewer");
-  assert.equal(await page.locator("h3").textContent(), "Спелая вишня");
-  await page.keyboard.press("ArrowRight");
-  assert.equal(await page.locator("h3").textContent(), "Морская соль");
+  const links = page.locator(".editions a");
+  if (!mobile) {
+    await links.first().focus();
+    await page.locator(".portrait[href='/flavours/noir']").waitFor();
+  }
+  await links.nth(1).click();
+  await page.waitForURL("**/flavours/cherry");
+  await page.locator(".flavour-next").click();
+  await page.waitForURL("**/flavours/salt");
   await checkWidth();
-  await audit();
-  await page.keyboard.press("Escape");
-  assert.equal(await cherry.evaluate(node => document.activeElement === node), true);
+  await page.locator(".flavour-return").click();
+  await page.waitForURL("**/#collection");
   await page.locator("footer").scrollIntoViewIfNeeded();
-  await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
+  await page.evaluate(() => Promise.all([...document.images].filter(img => img.getClientRects().length).map(img => img.decode())));
   await checkWidth();
   await audit();
   await page.locator(".back").click();

@@ -14,10 +14,12 @@ function Story({ lang }: { lang: Language }) {
     <Macro lang={lang} />
     <div className="story-copy" data-reveal>
       <span className="label">{t.nav[0]}</span>
+      <img className="story-kiss" src="/photos/print.webp" alt="" loading="lazy" />
       <h2 id="story-title">{t.title[0]} <em>{t.title[1]}</em></h2>
       {t.story.map(line => <p key={line}>{line}</p>)}
       <TextLink href="#collection">{t.explore}</TextLink>
     </div>
+    <img className="crumbs" src="/photos/crumbs.webp" loading="lazy" alt="" />
     <img className="curl" loading="lazy" src="/photos/curl.webp" alt="" />
   </section>;
 }
